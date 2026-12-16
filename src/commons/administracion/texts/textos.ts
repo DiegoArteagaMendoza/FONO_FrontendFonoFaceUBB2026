@@ -286,7 +286,8 @@ export const TEXTOS_SITIO = {
         error_credenciales: "Correo o contraseña incorrectos.",
         error_servidor: "Error al conectar con el servidor.",
         alerta_sesion_expirada: "Tu sesión ha expirado. Por favor, inicia sesión nuevamente.",
-        aviso_requiere_admin: "Esa sección es del panel de administración. Inicia sesión con tu cuenta de administrador para entrar."
+        aviso_requiere_admin: "Esa sección es del panel de administración. Inicia sesión con tu cuenta de administrador para entrar.",
+        olvide_password: "¿Olvidaste tu contraseña?"
     },
 
     // CREACION NOTICIAS
@@ -1900,5 +1901,188 @@ export const TEXTOS_SITIO = {
         terapia_desc: "Tienes un plan de ejercicios activo con {profesional}.",
         terapia_btn: "Ver mi terapia",
         error_servidor: "No pudimos cargar tus horas. Inténtalo nuevamente."
+    },
+
+    // MENÚ LATERAL: secciones nuevas
+    menu_extra: {
+        chatbot: "Chatbot",
+        mi_cuenta: "Mi cuenta",
+        solicitudes_password: "Solicitudes de contraseña"
+    },
+
+    // CHATBOT: widget flotante del portal cliente
+    chatbot_widget: {
+        abrir: "Abrir el asistente",
+        cerrar: "Cerrar el asistente",
+        globo: "¿Tienes dudas? Pregúntame",
+        volver: "Volver",
+        inicio: "Volver al inicio",
+        elige_opcion: "Elige una opción:",
+        sin_opciones: "Por ahora no hay preguntas configuradas.",
+        error_carga: "No pudimos cargar el asistente. Inténtalo más tarde.",
+        reiniciar: "Empezar de nuevo",
+        escribiendo: "Escribiendo…"
+    },
+
+    // CHATBOT: configuración en el panel
+    gestion_chatbot: {
+        titulo: "Chatbot del portal",
+        subtitulo: "Árbol de preguntas y respuestas que ve el público en la burbuja de ayuda del portal.",
+        sin_permiso: "No tienes permiso para configurar el chatbot. Solicítalo a un SuperAdmin.",
+        resumen: "{activas} opciones activas de {total} en total",
+
+        seccion_configuracion: "Configuración general",
+        label_titulo: "Nombre del asistente",
+        label_bienvenida: "Mensaje de bienvenida",
+        ayuda_bienvenida: "Lo primero que lee la persona al abrir el chat.",
+        label_sin_respuesta: "Mensaje final",
+        ayuda_sin_respuesta: "Se muestra al llegar a una respuesta sin más preguntas, para orientar a quien no encontró lo que buscaba.",
+        label_activo: "Mostrar el chatbot en el portal",
+        boton_guardar_config: "Guardar configuración",
+        config_guardada: "Configuración guardada.",
+
+        seccion_arbol: "Preguntas y respuestas",
+        ayuda_arbol: "Cada opción muestra su respuesta al elegirla y, si tiene opciones hijas, las ofrece a continuación. Máximo {niveles} niveles y {opciones} opciones activas por nivel.",
+        nueva_raiz: "Nueva pregunta inicial",
+        agregar_hija: "Agregar sub-pregunta",
+        editar: "Editar",
+        subir: "Subir",
+        bajar: "Bajar",
+        desactivar: "Desactivar",
+        activar: "Activar",
+        eliminar: "Eliminar",
+        inactiva: "Inactiva",
+        expandir: "Mostrar sub-preguntas",
+        contraer: "Ocultar sub-preguntas",
+        sin_opciones: "Aún no hay preguntas. Crea la primera con \"Nueva pregunta inicial\".",
+        sin_respuesta: "(sin respuesta: solo ofrece sub-preguntas)",
+        confirmar_desactivar: "¿Desactivar esta opción? Dejará de verse en el portal junto con todas sus sub-preguntas.",
+        confirmar_eliminar: "¿Eliminar definitivamente esta opción y todas sus sub-preguntas? No se puede deshacer.",
+        actualizado_por: "Editado por {nombre}",
+
+        modal_crear: "Nueva opción",
+        modal_editar: "Editar opción",
+        label_padre: "Cuelga de",
+        opcion_raiz: "— Pregunta inicial (primer nivel) —",
+        label_pregunta: "Pregunta (texto del botón)",
+        placeholder_pregunta: "Ej.: ¿Qué es la disfonía?",
+        label_respuesta: "Respuesta",
+        placeholder_respuesta: "Lo que responde el asistente al elegir esta opción.",
+        label_enlace: "Enlace (opcional)",
+        placeholder_enlace: "/portal/cuidados o https://...",
+        ayuda_enlace: "Una ruta del portal (empieza con /) o una dirección web.",
+        label_texto_enlace: "Texto del enlace",
+        placeholder_texto_enlace: "Ej.: Ver cuidados de la voz",
+        pregunta_obligatoria: "La pregunta es obligatoria.",
+        boton_guardar: "Guardar opción",
+        boton_guardando: "Guardando...",
+        guardada: "Opción guardada.",
+
+        seccion_vista_previa: "Vista previa",
+        ayuda_vista_previa: "Así lo verá el público (incluye solo las opciones activas).",
+
+        seccion_autorizados: "Usuarios autorizados",
+        ayuda_autorizados: "Admin y SuperAdmin siempre pueden configurar el chatbot. Aquí puedes habilitar también a usuarios con rol Usuario.",
+        label_rut_autorizar: "RUT del usuario",
+        placeholder_rut_autorizar: "12345678-9",
+        boton_autorizar: "Autorizar",
+        boton_revocar: "Quitar permiso",
+        sin_autorizados: "No hay usuarios autorizados.",
+        autorizado_ok: "Usuario autorizado.",
+        confirmar_revocar: "¿Quitar el permiso de configurar el chatbot a este usuario?",
+        columna_nombre: "Nombre",
+        columna_rut: "RUT",
+        columna_desde: "Desde",
+        columna_otorgado: "Otorgado por",
+
+        error_carga: "No se pudo cargar el chatbot.",
+        error_guardar: "No se pudo guardar. Revisa los datos e inténtalo de nuevo."
+    },
+
+    // MI CUENTA (panel): cambio o solicitud de contraseña
+    mi_cuenta: {
+        titulo: "Mi cuenta",
+        subtitulo: "Datos de tu cuenta y contraseña.",
+        rol_usuario: "Usuario",
+        rol_admin: "Administrador",
+        rol_superadmin: "Super administrador",
+        label_rol: "Rol",
+        label_email: "Correo",
+        label_rut: "RUT",
+
+        seccion_cambiar: "Cambiar contraseña",
+        ayuda_cambiar: "Ingresa tu contraseña actual y la nueva. Debe tener al menos 8 caracteres y no ser fácil de adivinar.",
+        seccion_solicitar: "Solicitar cambio de contraseña",
+        ayuda_solicitar: "Tu rol no cambia la contraseña directamente: un administrador revisará tu solicitud. Cuando la apruebe, podrás ingresar con la contraseña que elijas aquí.",
+        label_actual: "Contraseña actual",
+        label_nueva: "Nueva contraseña",
+        label_repetir: "Repite la nueva contraseña",
+        label_motivo: "Motivo (opcional)",
+        placeholder_motivo: "Ej.: creo que alguien más la conoce",
+        boton_cambiar: "Cambiar contraseña",
+        boton_solicitar: "Enviar solicitud",
+        boton_enviando: "Enviando...",
+        error_obligatorio: "Completa todos los campos.",
+        error_largo: "La nueva contraseña debe tener al menos 8 caracteres.",
+        error_no_coinciden: "Las contraseñas nuevas no coinciden.",
+        error_igual: "La nueva contraseña debe ser distinta de la actual.",
+        exito_cambio: "Tu contraseña fue actualizada.",
+        exito_solicitud: "Solicitud enviada. Te avisaremos por correo cuando sea revisada.",
+        error_servidor: "No se pudo completar la operación. Inténtalo de nuevo.",
+
+        seccion_historial: "Mis solicitudes",
+        sin_solicitudes: "No has enviado solicitudes.",
+        columna_fecha: "Fecha",
+        columna_estado: "Estado",
+        columna_resolucion: "Resolución",
+        pendiente_aviso: "Tienes una solicitud pendiente. Si envías otra, la anterior se anula."
+    },
+
+    // SOLICITUDES DE CONTRASEÑA (bandeja de Admin y SuperAdmin)
+    solicitudes_password: {
+        titulo: "Solicitudes de contraseña",
+        subtitulo: "Usuarios sin rol administrativo que pidieron cambiar su contraseña. Tú nunca ves la contraseña: al aprobar, se aplica la que eligió el usuario.",
+        filtro_pendientes: "Pendientes",
+        filtro_todas: "Todas",
+        columna_usuario: "Usuario",
+        columna_fecha: "Fecha",
+        columna_origen: "Origen",
+        columna_motivo: "Motivo",
+        columna_estado: "Estado",
+        columna_acciones: "Acciones",
+        sin_motivo: "Sin motivo",
+        boton_aprobar: "Aprobar",
+        boton_rechazar: "Rechazar",
+        aviso_login: "Pedida desde el login sin sesión: confirma la identidad de la persona antes de aprobar.",
+        modal_aprobar: "Aprobar solicitud",
+        modal_rechazar: "Rechazar solicitud",
+        texto_aprobar: "Se aplicará la nueva contraseña elegida por {nombre} ({email}).",
+        texto_rechazar: "La contraseña de {nombre} no cambiará.",
+        label_observacion: "Observación para el usuario (opcional)",
+        boton_confirmar: "Confirmar",
+        resuelta_por: "{estado} por {nombre}",
+        exito_aprobar: "Solicitud aprobada: la nueva contraseña ya está activa.",
+        exito_rechazar: "Solicitud rechazada.",
+        sin_solicitudes: "No hay solicitudes.",
+        error_carga: "No se pudieron cargar las solicitudes.",
+        sin_permiso: "Esta sección es solo para Admin y SuperAdmin."
+    },
+
+    // RECUPERAR CONTRASEÑA (desde el login, sin sesión)
+    recuperar_password: {
+        titulo: "Solicitar nueva contraseña",
+        subtitulo: "Elige tu nueva contraseña. Un administrador revisará la solicitud y, al aprobarla, podrás ingresar con ella.",
+        aviso_admin: "Si eres administrador, pide a un SuperAdmin que restablezca tu contraseña.",
+        label_email: "Correo de tu cuenta",
+        label_nueva: "Nueva contraseña",
+        label_repetir: "Repite la nueva contraseña",
+        label_motivo: "Motivo (opcional)",
+        boton_enviar: "Enviar solicitud",
+        boton_enviando: "Enviando...",
+        volver_login: "Volver al inicio de sesión",
+        error_email: "Ingresa un correo válido.",
+        error_largo: "La contraseña debe tener al menos 8 caracteres.",
+        error_no_coinciden: "Las contraseñas no coinciden.",
+        error_servidor: "No se pudo enviar la solicitud. Inténtalo más tarde."
     }
 };

@@ -1,0 +1,243 @@
+<div class="page-container">
+  <div class="page-header">
+    <div class="title-section">
+      <h2>{{ t().gestion_chatbot.titulo }}</h2>
+      <p>{{ t().gestion_chatbot.subtitulo }}</p>
+    </div>
+    @if (arbol()) {
+      <button class="btn-primary" (click)="abrirCrear(null)">+ {{ t().gestion_chatbot.nueva_raiz }}</button>
+    }
+  </div>
+
+  @if (cargando()) {
+    <div class="loading-state">
+      <div class="spinner"></div>
+      <p>{{ t().globales.cargando }}</p>
+    </div>
+  } @else if (sinPermiso()) {
+    <div class="warning-alert">{{ t().gestion_chatbot.sin_permiso }}</div>
+  } @else if (errorCarga()) {
+    <div class="error-alert">{{ errorCarga() }}</div>
+  } @else if (arbol(); as datos) {
+
+    @if (mensaje()) { <div class="success-alert">{{ mensaje() }}</div> }
+    @if (error()) { <div class="error-alert">{{ error() }}</div> }
+
+    <div class="chatbot-admin-grid">
+      <div class="chatbot-admin-principal">
+
+        <!-- ================= ÁRBOL ================= -->
+        <div class="form-card">
+          <div class="seccion-cabecera">
+            <h3>{{ t().gestion_chatbot.seccion_arbol }}</h3>
+            <span class="meta-info">{{ resumen() }}</span>
+          </div>
+          <p class="help-text">{{ ayudaArbol() }}</p>
+
+          @if (!datos.opciones.length) {
+            <p class="empty-state">{{ t().gestion_chatbot.sin_opciones }}</p>
+          } @else {
+            <ul class="arbol-lista">
+              <ng-container *ngTemplateOutlet="ramas; context: { $implicit: datos.opciones, nivel: 1 }"></ng-container>
+            </ul>
+          }
+        </div>
+
+        <!-- ================= CONFIGURACIÓN ================= -->
+        <div class="form-card">
+          <h3>{{ t().gestion_chatbot.seccion_configuracion }}</h3>
+          <form [formGroup]="configForm" (ngSubmit)="guardarConfiguracion()" class="custom-form">
+            <div class="form-group">
+              <label for="cb-titulo">{{ t().gestion_chatbot.label_titulo }}</label>
+              <input id="cb-titulo" type="text" formControlName="titulo" maxlength="80">
+            </div>
+            <div class="form-group">
+              <label for="cb-bienvenida">{{ t().gestion_chatbot.label_bienvenida }}</label>
+              <textarea id="cb-bienvenida" rows="3" formControlName="mensaje_bienvenida"></textarea>
+              <small class="help-text">{{ t().gestion_chatbot.ayuda_bienvenida }}</small>
+            </div>
+            <div class="form-group">
+              <label for="cb-final">{{ t().gestion_chatbot.label_sin_respuesta }}</label>
+              <textarea id="cb-final" rows="3" formControlName="mensaje_sin_respuesta"></textarea>
+              <small class="help-text">{{ t().gestion_chatbot.ayuda_sin_respuesta }}</small>
+            </div>
+            <label class="check-linea">
+              <input type="checkbox" formControlName="activo">
+              {{ t().gestion_chatbot.label_activo }}
+            </label>
+            <div class="form-actions">
+              <button type="submit" class="btn-primary" [disabled]="guardandoConfig()">
+                {{ guardandoConfig() ? t().gestion_chatbot.boton_guardando : t().gestion_chatbot.boton_guardar_config }}
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- ================= AUTORIZADOS (SuperAdmin) ================= -->
+        @if (permisos().puede_autorizar) {
+          <div class="form-card">
+            <h3>{{ t().gestion_chatbot.seccion_autorizados }}</h3>
+            <p class="help-text">{{ t().gestion_chatbot.ayuda_autorizados }}</p>
+            <div class="form-row autorizar-fila">
+              <div class="form-group flex-2">
+                <label for="cb-autorizar">{{ t().gestion_chatbot.label_rut_autorizar }}</label>
+                <select id="cb-autorizar" [value]="rutAutorizar()" (change)="elegirCandidato($event)">
+                  <option value="">—</option>
+                  @for (usuario of candidatos(); track usuario.rut) {
+                    <option [value]="usuario.rut">{{ usuario.nombre }} ({{ usuario.rut }})</option>
+                  }
+                </select>
+              </div>
+              <button type="button" class="btn-primary" [disabled]="!rutAutorizar()" (click)="autorizar()">
+                {{ t().gestion_chatbot.boton_autorizar }}
+              </button>
+            </div>
+            <div class="table-card">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>{{ t().gestion_chatbot.columna_nombre }}</th>
+                    <th>{{ t().gestion_chatbot.columna_rut }}</th>
+                    <th>{{ t().gestion_chatbot.columna_desde }}</th>
+                    <th>{{ t().gestion_chatbot.columna_otorgado }}</th>
+                    <th>{{ t().tablas.acciones_tabla }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (autorizado of autorizados(); track autorizado.rut) {
+                    <tr>
+                      <td>{{ autorizado.nombre }}</td>
+                      <td>{{ autorizado.rut }}</td>
+                      <td>{{ autorizado.fecha_otorgamiento | date:'dd/MM/yyyy' }}</td>
+                      <td>{{ autorizado.otorgado_por_nombre || '—' }}</td>
+                      <td class="td-actions">
+                        <button class="btn-icon delete" (click)="revocar(autorizado)">{{ t().gestion_chatbot.boton_revocar }}</button>
+                      </td>
+                    </tr>
+                  } @empty {
+                    <tr><td colspan="5" class="empty-state">{{ t().gestion_chatbot.sin_autorizados }}</td></tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
+        }
+      </div>
+
+      <!-- ================= VISTA PREVIA ================= -->
+      <aside class="chatbot-admin-previa">
+        <div class="form-card">
+          <h3>{{ t().gestion_chatbot.seccion_vista_previa }}</h3>
+          <p class="help-text">{{ t().gestion_chatbot.ayuda_vista_previa }}</p>
+          @if (vistaPrevia(); as previa) {
+            <div class="previa-marco">
+              <div class="previa-cabecera">{{ previa.titulo }}</div>
+              <app-chatbot-conversacion class="previa-cuerpo" [arbol]="previa"></app-chatbot-conversacion>
+            </div>
+          }
+        </div>
+      </aside>
+    </div>
+  }
+</div>
+
+<!-- Plantilla recursiva: una rama del árbol -->
+<ng-template #ramas let-opciones let-nivel="nivel">
+  @for (opcion of opciones; track opcion.codigo; let primero = $first; let ultimo = $last) {
+    <li class="arbol-nodo" [class.inactivo]="!opcion.estado">
+      <div class="arbol-fila">
+        @if (opcion.opciones.length) {
+          <button type="button" class="arbol-toggle" (click)="alternar(opcion.codigo)"
+                  [attr.aria-label]="estaExpandido(opcion.codigo) ? t().gestion_chatbot.contraer : t().gestion_chatbot.expandir">
+            {{ estaExpandido(opcion.codigo) ? '▾' : '▸' }}
+          </button>
+        } @else {
+          <span class="arbol-toggle vacio">•</span>
+        }
+
+        <div class="arbol-texto">
+          <strong>{{ opcion.pregunta }}</strong>
+          @if (!opcion.estado) { <span class="badge badge-inactivo">{{ t().gestion_chatbot.inactiva }}</span> }
+          <span class="arbol-respuesta">{{ opcion.respuesta || t().gestion_chatbot.sin_respuesta }}</span>
+          @if (opcion.enlace) { <span class="arbol-enlace">🔗 {{ opcion.texto_enlace || opcion.enlace }}</span> }
+          @if (editadoPor(opcion)) { <span class="arbol-meta">{{ editadoPor(opcion) }}</span> }
+        </div>
+
+        <div class="arbol-acciones">
+          <button class="btn-icon" [disabled]="primero" (click)="mover(opcion, SUBIR)" [title]="t().gestion_chatbot.subir">↑</button>
+          <button class="btn-icon" [disabled]="ultimo" (click)="mover(opcion, BAJAR)" [title]="t().gestion_chatbot.bajar">↓</button>
+          @if (nivel < (arbol()?.limites?.profundidad_maxima ?? 0)) {
+            <button class="btn-icon view" (click)="abrirCrear(opcion)">+ {{ t().gestion_chatbot.agregar_hija }}</button>
+          }
+          <button class="btn-icon edit" (click)="abrirEditar(opcion)">{{ t().gestion_chatbot.editar }}</button>
+          <button class="btn-icon" [class.delete]="opcion.estado" (click)="cambiarEstado(opcion)">
+            {{ opcion.estado ? t().gestion_chatbot.desactivar : t().gestion_chatbot.activar }}
+          </button>
+          @if (!opcion.estado) {
+            <button class="btn-icon delete" (click)="eliminar(opcion)">{{ t().gestion_chatbot.eliminar }}</button>
+          }
+        </div>
+      </div>
+
+      @if (opcion.opciones.length && estaExpandido(opcion.codigo)) {
+        <ul class="arbol-lista anidada">
+          <ng-container *ngTemplateOutlet="ramas; context: { $implicit: opcion.opciones, nivel: nivel + 1 }"></ng-container>
+        </ul>
+      }
+    </li>
+  }
+</ng-template>
+
+<!-- Modal crear / editar opción -->
+@if (modalAbierto()) {
+  <div class="modal-overlay" (click)="cerrarModal()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>{{ editando() ? t().gestion_chatbot.modal_editar : t().gestion_chatbot.modal_crear }}</h3>
+        <button class="btn-close" (click)="cerrarModal()">×</button>
+      </div>
+      <div class="modal-body">
+        @if (errorModal()) { <div class="error-alert">{{ errorModal() }}</div> }
+        <form [formGroup]="opcionForm" (ngSubmit)="guardarOpcion()" class="custom-form">
+          <div class="form-group">
+            <label for="op-padre">{{ t().gestion_chatbot.label_padre }}</label>
+            <select id="op-padre" formControlName="padre">
+              <option [value]="RAIZ">{{ t().gestion_chatbot.opcion_raiz }}</option>
+              @for (padre of opcionesPadre(); track padre.codigo) {
+                <option [value]="padre.codigo">{{ padre.etiqueta }}</option>
+              }
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="op-pregunta">{{ t().gestion_chatbot.label_pregunta }}</label>
+            <input id="op-pregunta" type="text" formControlName="pregunta" maxlength="200"
+                   [placeholder]="t().gestion_chatbot.placeholder_pregunta">
+          </div>
+          <div class="form-group">
+            <label for="op-respuesta">{{ t().gestion_chatbot.label_respuesta }}</label>
+            <textarea id="op-respuesta" rows="5" formControlName="respuesta"
+                      [placeholder]="t().gestion_chatbot.placeholder_respuesta"></textarea>
+          </div>
+          <div class="form-row">
+            <div class="form-group flex-2">
+              <label for="op-enlace">{{ t().gestion_chatbot.label_enlace }}</label>
+              <input id="op-enlace" type="text" formControlName="enlace" [placeholder]="t().gestion_chatbot.placeholder_enlace">
+              <small class="help-text">{{ t().gestion_chatbot.ayuda_enlace }}</small>
+            </div>
+            <div class="form-group flex-1">
+              <label for="op-texto-enlace">{{ t().gestion_chatbot.label_texto_enlace }}</label>
+              <input id="op-texto-enlace" type="text" formControlName="texto_enlace" maxlength="80"
+                     [placeholder]="t().gestion_chatbot.placeholder_texto_enlace">
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="button" class="btn-secondary" (click)="cerrarModal()">{{ t().globales.boton_cancelar }}</button>
+            <button type="submit" class="btn-primary" [disabled]="guardandoOpcion()">
+              {{ guardandoOpcion() ? t().gestion_chatbot.boton_guardando : t().gestion_chatbot.boton_guardar }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+}

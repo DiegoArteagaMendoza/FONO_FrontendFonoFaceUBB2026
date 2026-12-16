@@ -1,0 +1,86 @@
+.chatbot-flotante {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  /* Por encima de la barra de navegación del portal (que es sticky). */
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.75rem;
+}
+
+.chatbot-boton {
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 9999px;
+  border: none;
+  background-color: var(--fono-primario);
+  color: var(--fono-texto-inverso);
+  box-shadow: 0 8px 20px var(--fono-sombra-fuerte);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.15s ease, background-color 0.15s ease;
+
+  svg { width: 1.6rem; height: 1.6rem; }
+
+  &:hover { background-color: var(--fono-primario-hover); transform: scale(1.05); }
+  &:focus-visible { outline: 3px solid var(--fono-acento); outline-offset: 2px; }
+}
+
+.chatbot-globo {
+  background-color: var(--fono-superficie);
+  color: var(--fono-texto);
+  border: 1px solid var(--fono-borde);
+  border-radius: 12px;
+  padding: 0.45rem 0.8rem;
+  font-size: 0.85rem;
+  box-shadow: 0 4px 12px var(--fono-sombra-fuerte);
+}
+
+.chatbot-panel {
+  width: min(380px, calc(100vw - 2.5rem));
+  height: min(560px, calc(100dvh - 9rem));
+  display: flex;
+  flex-direction: column;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid var(--fono-borde);
+  box-shadow: 0 16px 40px var(--fono-sombra-fuerte);
+  background-color: var(--fono-superficie);
+}
+
+.chatbot-cabecera {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.75rem 1rem;
+  background-color: var(--fono-primario);
+  color: var(--fono-texto-inverso);
+
+  strong { flex: 1; font-size: 1rem; }
+}
+
+.chatbot-avatar svg { width: 1.4rem; height: 1.4rem; display: block; }
+
+.chatbot-cerrar {
+  background: none;
+  border: none;
+  color: inherit;
+  font-size: 1.6rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.chatbot-cuerpo {
+  flex: 1;
+  min-height: 0;
+  display: block;
+}
+
+@media (max-width: 480px) {
+  .chatbot-flotante { right: 0.75rem; bottom: 0.75rem; }
+  .chatbot-panel { width: calc(100vw - 1.5rem); height: min(600px, calc(100dvh - 10rem)); }
+}

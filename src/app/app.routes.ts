@@ -31,6 +31,10 @@ import { AdministracionUsuarioEditarComponent } from '../proyectos/administracio
 import { AdministracionInformacionGeneralComponent } from '../proyectos/administracion/features/administracion/infoGeneral/infoGeneral';
 import { AdministracionInfoGeneralCrearComponent } from '../proyectos/administracion/features/administracion/infoGeneral/crear/infoGeneral-crear';
 import { AdministracionInfoGeneralEditarComponent } from '../proyectos/administracion/features/administracion/infoGeneral/editar/infoGeneral-editar';
+import { AdminChatbotComponent } from '../proyectos/administracion/features/chatbot/chatbot';
+import { MiCuentaComponent } from '../proyectos/administracion/features/cuenta/mi-cuenta';
+import { SolicitudesPasswordComponent } from '../proyectos/administracion/features/administracion/solicitudes-password/solicitudes-password';
+import { RecuperarPasswordComponent } from '../proyectos/administracion/features/auth/recuperar/recuperar';
 
 // IMPORTACIONES DEL PORTAL PÚBLICO
 import { ClienteLayout } from '../proyectos/cliente/layout/layout';
@@ -86,6 +90,12 @@ export const routes: Routes = [
   {
     path: 'login',
     component: Login,
+    canActivate: [soloVisitantes('admin')]
+  },
+  // "¿Olvidaste tu contraseña?" del panel: deja una solicitud para un Admin o SuperAdmin
+  {
+    path: 'login/recuperar',
+    component: RecuperarPasswordComponent,
     canActivate: [soloVisitantes('admin')]
   },
   
@@ -239,6 +249,12 @@ export const routes: Routes = [
       { path: 'administracion/informacion/inicio', component: AdministracionInformacionGeneralComponent },
       { path: 'administracion/informacion/inicio/crear', component: AdministracionInfoGeneralCrearComponent },
       { path: 'administracion/informacion/inicio/editar/:id', component: AdministracionInfoGeneralEditarComponent },
+      // SOLICITUDES DE CONTRASEÑA (Admin y SuperAdmin; el backend valida el rol)
+      { path: 'administracion/usuario/solicitudes-password', component: SolicitudesPasswordComponent },
+      // CHATBOT (Admin, SuperAdmin o usuario autorizado; el backend valida el permiso)
+      { path: 'administracion/chatbot', component: AdminChatbotComponent },
+      // MI CUENTA (todos los roles): cambio o solicitud de contraseña
+      { path: 'administracion/cuenta', component: MiCuentaComponent },
       // PORTAL MÉDICO (panel de revisión de acreditaciones): vive físicamente en
       // proyectos/portalMedico/features/admin, pero se enruta aquí, dentro del mismo
       // Layout/sidebar de administracion/, porque lo usan los mismos administradores
