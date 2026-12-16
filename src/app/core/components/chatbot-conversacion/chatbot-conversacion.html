@@ -1,0 +1,40 @@
+<div class="chatbot-conversacion">
+  <div class="chatbot-historial" #historial aria-live="polite">
+    @for (mensaje of mensajes(); track $index) {
+      <div class="chatbot-mensaje" [class.es-bot]="mensaje.autor === 'bot'" [class.es-persona]="mensaje.autor === 'persona'">
+        @if (mensaje.texto) {
+          <p>{{ mensaje.texto }}</p>
+        }
+        @if (mensaje.enlace) {
+          @if (esEnlaceInterno(mensaje.enlace)) {
+            <a class="chatbot-enlace" [routerLink]="mensaje.enlace">{{ mensaje.texto_enlace || mensaje.enlace }} →</a>
+          } @else {
+            <a class="chatbot-enlace" [href]="mensaje.enlace" target="_blank" rel="noopener noreferrer">{{ mensaje.texto_enlace || mensaje.enlace }} ↗</a>
+          }
+        }
+      </div>
+    }
+    @if (escribiendo()) {
+      <div class="chatbot-mensaje es-bot chatbot-escribiendo">{{ t().chatbot_widget.escribiendo }}</div>
+    }
+  </div>
+
+  <div class="chatbot-opciones">
+    @if (!escribiendo()) {
+      @if (opciones().length) {
+        <span class="chatbot-ayuda">{{ t().chatbot_widget.elige_opcion }}</span>
+        @for (opcion of opciones(); track opcion.codigo) {
+          <button type="button" class="chatbot-opcion" (click)="elegir(opcion)">{{ opcion.pregunta }}</button>
+        }
+      } @else if (!puedeVolver) {
+        <span class="chatbot-ayuda">{{ t().chatbot_widget.sin_opciones }}</span>
+      }
+      @if (puedeVolver) {
+        <div class="chatbot-navegacion">
+          <button type="button" class="chatbot-nav" (click)="volver()">← {{ t().chatbot_widget.volver }}</button>
+          <button type="button" class="chatbot-nav" (click)="reiniciar()">{{ t().chatbot_widget.inicio }}</button>
+        </div>
+      }
+    }
+  </div>
+</div>

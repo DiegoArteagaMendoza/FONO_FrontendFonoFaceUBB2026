@@ -195,6 +195,39 @@ export const API_ENDPOINTS = {
     miVideoProgresoEliminar: (idVideo: number) => `/mis-videos/${idVideo}/eliminar/`
   },
 
+  // Chatbot del portal cliente (backend FonoApp, app FonoAppChatbot). Árbol de
+  // decisiones: las opciones se identifican por 'codigo' (UUID), nunca por id.
+  // 'arbol' es público; todo lo de 'gestion' exige el token del panel y el
+  // permiso de gestionar el chatbot (Admin, SuperAdmin o usuario autorizado).
+  chatbot: {
+    arbol: '/chatbot/arbol/',
+    permisos: '/chatbot/gestion/permisos/',
+    arbolGestion: '/chatbot/gestion/arbol/',
+    nodoCrear: '/chatbot/gestion/nodos/crear/',
+    nodoEditar: (codigo: string) => `/chatbot/gestion/nodos/${codigo}/editar/`,
+    nodoMover: (codigo: string) => `/chatbot/gestion/nodos/${codigo}/mover/`,
+    nodoEliminar: (codigo: string) => `/chatbot/gestion/nodos/${codigo}/eliminar/`,
+    nodoEliminarDefinitivo: (codigo: string) => `/chatbot/gestion/nodos/${codigo}/eliminar/?definitivo=true`,
+    configuracion: '/chatbot/gestion/configuracion/',
+    // Solo SuperAdmin: usuarios con rol 'Usuario' autorizados a configurarlo
+    autorizados: '/chatbot/gestion/autorizados/',
+    autorizadoAgregar: '/chatbot/gestion/autorizados/agregar/',
+    autorizadoQuitar: (rut: string) => `/chatbot/gestion/autorizados/${encodeURIComponent(rut)}/quitar/`
+  },
+
+  // Contraseñas del panel (backend FonoApp, app FonoAppAdministracion).
+  // Admin y SuperAdmin cambian la suya; el rol Usuario la solicita y un
+  // Admin o SuperAdmin aprueba o rechaza.
+  cuenta: {
+    cambiarPassword: '/usuarios/me/password/',
+    solicitudCrear: '/usuarios/solicitudes-password/crear/',
+    // Público, desde el login ("olvidé mi contraseña")
+    solicitudOlvido: '/usuarios/solicitudes-password/olvido/',
+    solicitudesMias: '/usuarios/solicitudes-password/mias/',
+    solicitudesListar: '/usuarios/solicitudes-password/listar/',
+    solicitudResolver: (codigo: string) => `/usuarios/solicitudes-password/${codigo}/resolver/`
+  },
+
   // Autoevaluación / diagnóstico rápido (backend FonoApp, app FonoAppDiagnostico).
   // Listar, detalle y responder son públicos: el cliente del portal responde el
   // test sin cuenta propia. Crear, editar, eliminar y ver respuestas exigen el

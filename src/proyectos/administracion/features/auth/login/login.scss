@@ -164,3 +164,26 @@ $error-bg: #ffe4e6;
     }
   }
 }
+.enlace-recuperar {
+  color: var(--fono-primario);
+  font-weight: 600;
+  text-decoration: none;
+
+  &:hover { text-decoration: underline; }
+}
+
+.server-success {
+  background-color: var(--fono-exito-fondo);
+  color: var(--fono-exito-texto);
+  border: 1px solid var(--fono-exito-borde);
+  padding: 0.85rem 1rem;
+  border-radius: 8px;
+  margin-bottom: 1rem;
+  font-size: 0.9rem;
+}
+
+.enlace-boton {
+  display: block;
+  text-align: center;
+  text-decoration: none;
+}

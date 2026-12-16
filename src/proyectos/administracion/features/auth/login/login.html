@@ -44,6 +44,10 @@
         {{ isSubmitting ? t().login.btn_ingresando : t().login.btn_ingresar }}
       </button>
 
+      <div class="login-header" style="margin-top: 0.75rem;">
+        <p><a routerLink="/login/recuperar" class="enlace-recuperar">{{ t().login.olvide_password }}</a></p>
+      </div>
+
       <div class="login-header" style="margin-top: 1rem;">
         <p>{{ t().login.msg_admin }}</p>
       </div>

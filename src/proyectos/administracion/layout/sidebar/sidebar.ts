@@ -5,6 +5,8 @@ import { AuthService } from "@core/services/auth/auth";
 import { AdministracionService } from "@core/services/administracion/administracion";
 import { TextosService } from "@core/services/textos/textos";
 import { BotonTemaComponent } from "@core/components/boton-tema/boton-tema";
+import { ChatbotService } from "@core/services/chatbot/chatbot";
+import { CuentaService } from "@core/services/cuenta/cuenta";
 
 export interface MenuItem {
   path?: string;
@@ -18,6 +20,10 @@ export interface MenuItem {
   //               marcado con requiresSuperAdmin (ej. Gestión de Usuarios).
   requiresAdmin?: boolean;
   requiresSuperAdmin?: boolean;
+  // Admin, SuperAdmin o un usuario autorizado por un SuperAdmin (ChatbotService.permisos).
+  requiresChatbot?: boolean;
+  // Muestra junto al texto el número de solicitudes de contraseña pendientes.
+  contadorSolicitudes?: boolean;
 }
 
 @Component({
@@ -33,6 +39,8 @@ export class Sidebar implements OnInit {
   private authService = inject(AuthService);
   private router = inject(Router);
   private adminService = inject(AdministracionService);
+  private chatbotService = inject(ChatbotService);
+  public cuentaService = inject(CuentaService);
 
   public textosService = inject(TextosService);
   public t = this.textosService.t;
@@ -40,6 +48,8 @@ export class Sidebar implements OnInit {
   ngOnInit() {
     if (localStorage.getItem('access_token')) {
       this.adminService.cargarPerfil();
+      this.chatbotService.cargarPermisos();
+      this.cuentaService.actualizarPendientes();
     }
   }
 
@@ -51,6 +61,8 @@ export class Sidebar implements OnInit {
     { path: 'administracion/cuidados', label: 'Cuidados', icon: 'M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z' },
     { path: 'administracion/voz', label: 'La Voz', icon: 'M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z' },
     { path: 'administracion/noticias', label: 'Noticias', icon: 'M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9.5a2.5 2.5 0 00-2.5-2.5H15' },
+    // Chatbot del portal: Admin, SuperAdmin o usuario autorizado.
+    { path: 'administracion/chatbot', label: this.t().menu_extra.chatbot, icon: 'M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z', requiresChatbot: true },
     // Autoevaluación: no requiere rol especial (lo puede crear cualquier
     // administrador autenticado, ver Specs del backend FonoAppDiagnostico).
     { path: 'administracion/diagnostico', label: 'Diagnóstico', icon: 'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z' },
@@ -62,6 +74,8 @@ export class Sidebar implements OnInit {
         { path: '/administracion/carrusel/inicio', label: 'Carrusel de Inicio', icon: '' },
         // Gestión de Usuarios es exclusiva de SuperAdmin (crea/edita cuentas y asigna roles).
         { path: '/administracion/usuario', label: 'Gestion de Usuarios', icon: '', requiresSuperAdmin: true },
+        // Solicitudes de cambio de contraseña del rol Usuario: las resuelven Admin y SuperAdmin.
+        { path: '/administracion/usuario/solicitudes-password', label: this.t().menu_extra.solicitudes_password, icon: '', requiresAdmin: true, contadorSolicitudes: true },
         { path: '/administracion/informacion/inicio', label: 'Gestión de Información de Inicio', icon: '' }
       ]
     },
@@ -76,6 +90,8 @@ export class Sidebar implements OnInit {
         { path: '/administracion/portal-medico/especialidades', label: 'Catálogo de Especialidades', icon: '', requiresAdmin: true }
       ]
     },
+    // Mi cuenta: todos los roles (cambio o solicitud de contraseña).
+    { path: 'administracion/cuenta', label: this.t().menu_extra.mi_cuenta, icon: 'M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z' },
   ];
 
   // Filtra los ítems (y sus submenús) según el rol de la sesión actual, y
@@ -84,9 +100,11 @@ export class Sidebar implements OnInit {
     const usuario = this.adminService.usuarioActual();
     const esAdmin = !!usuario?.is_staff;
     const esSuperAdmin = !!usuario?.is_superuser;
+    const puedeChatbot = this.chatbotService.permisos().puede_gestionar;
 
     const esVisible = (item: MenuItem): boolean => {
       if (item.requiresSuperAdmin) return esSuperAdmin;
+      if (item.requiresChatbot) return puedeChatbot;
       if (item.requiresAdmin) return esAdmin;
       return true;
     };

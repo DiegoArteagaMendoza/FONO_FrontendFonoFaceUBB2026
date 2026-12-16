@@ -1,0 +1,88 @@
+<div class="page-container">
+  <div class="page-header">
+    <div class="title-section">
+      <h2>{{ t().mi_cuenta.titulo }}</h2>
+      <p>{{ t().mi_cuenta.subtitulo }}</p>
+    </div>
+  </div>
+
+  @if (usuario(); as u) {
+    <div class="form-card">
+      <p><strong>{{ u.nombre }}</strong></p>
+      <p class="meta-info">{{ t().mi_cuenta.label_email }}: {{ u.email }} · {{ t().mi_cuenta.label_rut }}: {{ u.rut }} · {{ t().mi_cuenta.label_rol }}: {{ nombreRol() }}</p>
+    </div>
+  }
+
+  <div class="form-card">
+    <h3>{{ esAdministrador() ? t().mi_cuenta.seccion_cambiar : t().mi_cuenta.seccion_solicitar }}</h3>
+    <p class="help-text">{{ esAdministrador() ? t().mi_cuenta.ayuda_cambiar : t().mi_cuenta.ayuda_solicitar }}</p>
+
+    @if (!esAdministrador() && tienePendiente()) {
+      <div class="info-alert">{{ t().mi_cuenta.pendiente_aviso }}</div>
+    }
+    @if (mensaje()) { <div class="success-alert">{{ mensaje() }}</div> }
+    @if (error()) { <div class="error-alert">{{ error() }}</div> }
+
+    <form [formGroup]="form" (ngSubmit)="enviar()" class="custom-form">
+      <div class="form-group">
+        <label for="pw-actual">{{ t().mi_cuenta.label_actual }}</label>
+        <input id="pw-actual" type="password" formControlName="password_actual" autocomplete="current-password">
+      </div>
+      <div class="form-row">
+        <div class="form-group flex-1">
+          <label for="pw-nueva">{{ t().mi_cuenta.label_nueva }}</label>
+          <input id="pw-nueva" type="password" formControlName="password_nueva" autocomplete="new-password">
+        </div>
+        <div class="form-group flex-1">
+          <label for="pw-repetir">{{ t().mi_cuenta.label_repetir }}</label>
+          <input id="pw-repetir" type="password" formControlName="password_repetir" autocomplete="new-password">
+        </div>
+      </div>
+      @if (!esAdministrador()) {
+        <div class="form-group">
+          <label for="pw-motivo">{{ t().mi_cuenta.label_motivo }}</label>
+          <input id="pw-motivo" type="text" formControlName="motivo" maxlength="500" [placeholder]="t().mi_cuenta.placeholder_motivo">
+        </div>
+      }
+      <div class="form-actions">
+        <button type="submit" class="btn-primary" [disabled]="enviando()">
+          {{ enviando() ? t().mi_cuenta.boton_enviando : (esAdministrador() ? t().mi_cuenta.boton_cambiar : t().mi_cuenta.boton_solicitar) }}
+        </button>
+      </div>
+    </form>
+  </div>
+
+  @if (!esAdministrador()) {
+    <div class="form-card">
+      <h3>{{ t().mi_cuenta.seccion_historial }}</h3>
+      <div class="table-card">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>{{ t().mi_cuenta.columna_fecha }}</th>
+              <th>{{ t().mi_cuenta.columna_estado }}</th>
+              <th>{{ t().mi_cuenta.columna_resolucion }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (s of solicitudes(); track s.codigo) {
+              <tr>
+                <td>{{ s.fecha_solicitud | date:'dd/MM/yyyy HH:mm' }}</td>
+                <td><span class="badge">{{ s.estado_display }}</span></td>
+                <td>
+                  @if (s.estado !== PENDIENTE) {
+                    {{ s.fecha_resolucion | date:'dd/MM/yyyy HH:mm' }}
+                    @if (s.resuelta_por_nombre) { · {{ s.resuelta_por_nombre }} }
+                    @if (s.observacion) { <br><small>{{ s.observacion }}</small> }
+                  } @else { — }
+                </td>
+              </tr>
+            } @empty {
+              <tr><td colspan="3" class="empty-state">{{ t().mi_cuenta.sin_solicitudes }}</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+</div>

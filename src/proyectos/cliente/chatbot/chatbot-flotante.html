@@ -1,0 +1,28 @@
+@if (arbol(); as arbolCargado) {
+  <div class="chatbot-flotante">
+    @if (abierto()) {
+      <section class="chatbot-panel" role="dialog" [attr.aria-label]="arbolCargado.titulo">
+        <header class="chatbot-cabecera">
+          <span class="chatbot-avatar" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+          </span>
+          <strong>{{ arbolCargado.titulo }}</strong>
+          <button type="button" class="chatbot-cerrar" (click)="alternar()" [attr.aria-label]="t().chatbot_widget.cerrar">×</button>
+        </header>
+        <app-chatbot-conversacion class="chatbot-cuerpo" [arbol]="arbolCargado"></app-chatbot-conversacion>
+      </section>
+    } @else {
+      <span class="chatbot-globo">{{ t().chatbot_widget.globo }}</span>
+    }
+
+    <button type="button" class="chatbot-boton" (click)="alternar()"
+            [attr.aria-label]="abierto() ? t().chatbot_widget.cerrar : t().chatbot_widget.abrir"
+            [attr.aria-expanded]="abierto()">
+      @if (abierto()) {
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      } @else {
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+      }
+    </button>
+  </div>
+}
